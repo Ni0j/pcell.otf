@@ -44,14 +44,71 @@ font-style: normal;
             cursor:crosshair;
         }
 
+    .photos-wrapper {
+        padding: 2rem;
+    position: relative; 
+    display: flex; /* 让 photos 居中 */
+    justify-content: center;
+    align-items: center;
+    width: 70%; /* 继承 body/div 宽度 */
+    height: 85%;
+}
+
         .photos {
             position: absolute;
             flex-direction: column;
             overflow: hidden;
             cursor:move;
-            /* width: 80%; */
+            width: 80%;
+            height: auto;
             /* border: .025rem solid #000000; */
+            /* border-left: .025rem dotted #000000;
+            border-right: .025rem dotted #000000; */
             }
+
+            
+.ascii-border-top, .ascii-border-bottom {
+    line-height: 1;
+    position: absolute; /* 🔑 关键！脱离布局流 */
+    font-size: 0.75rem;
+    color: #000;
+    white-space: nowrap;
+    overflow: hidden;
+    text-align: center;
+    pointer-events: none;
+    font-style: italic;
+    left: 2rem; /* <-- 新增：从左边缩进 1.5rem */
+    right: 2rem;
+}
+
+.ascii-border-top {
+    top: 0.3125rem; 
+}
+
+.ascii-border-bottom {
+    bottom: 0.3125rem;
+}
+
+.ascii-border-left, .ascii-border-right {
+    position: absolute; 
+    top: 2rem;
+    bottom: 2rem;
+    font-size: .75rem;
+    color: #000;
+    line-height: 1.5;
+    pointer-events: none;
+    white-space: pre;
+    font-style: italic;
+}
+
+.ascii-border-left {
+    left: 0.3125rem; 
+}
+
+.ascii-border-right {
+    right: 0.3125rem;
+}
+
 
         .photos_line {
             font-size: 1px;
@@ -172,6 +229,8 @@ font-style: normal;
         /* text-transform: capitalize; */
        }
 
+
+
     @media screen and (max-width: 768px) {
     
     body{
@@ -242,7 +301,17 @@ font-style: normal;
     <div class="contact">
         <a class="contact_text" href="https://ni0j.github.io/niojin.io/">Nio Jin</a>
     </div>
+
+    <div class="photos-wrapper">
+        <!-- <div class="ascii-border-top"></div> -->
+        <div class="ascii-border-left"></div>
+        <div class="ascii-border-right"></div>
+        <!-- <div class="ascii-border-bottom"></div>
+  -->
+
+
     <div class="photos">
+ 
         <div class="photos_line">
             <div class="photos_line_photo">
                 <img src="photos/photoA1.jpg" />
@@ -302,6 +371,8 @@ font-style: normal;
         </div>
         
     </div>
+</div>
+
     <div class="photo-overlay" id="photoOverlay">
         <img id="photoOverlayImg" />
       </div>
@@ -543,6 +614,58 @@ function positionElements() {
     window.addEventListener('resize', () => {
         setTimeout(positionElements, 100);
     });
+
+    const VERTICAL_PADDING_LINES = 5;
+
+    function updateAsciiBorders() {
+    const container = document.querySelector('.photos-wrapper');
+    const leftBorder = document.querySelector('.ascii-border-left');
+    const rightBorder = document.querySelector('.ascii-border-right');
+    // const topBorder = document.querySelector('.ascii-border-top');
+    // const bottomBorder = document.querySelector('.ascii-border-bottom');
+    
+    const width = container.offsetWidth;
+    const height = container.offsetHeight;
+
+    const VERTICAL_SHRINK_TOP = 32;    // 上方缩短 32px
+    const VERTICAL_SHRINK_BOTTOM = 32; // 下方缩短 32px
+    const adjustedHeight = height - VERTICAL_SHRINK_TOP - VERTICAL_SHRINK_BOTTOM;
+   
+
+    // --- 修复纵向边框计算 (保留上次的动态修复) ---
+    const computedStyle = window.getComputedStyle(leftBorder);
+    const lineHeightPx = parseFloat(computedStyle.lineHeight);
+    const verticalPattern = '¿ ?';
+    const effectiveLineHeight = lineHeightPx > 0 ? lineHeightPx : 18; 
+
+    const totalVerticalLinesToExclude = VERTICAL_PADDING_LINES * 5;
+    const adjustedHeightPx = height - (totalVerticalLinesToExclude * effectiveLineHeight);
+
+    const heightForCalculation = Math.max(0, adjustedHeightPx);
+    
+    const verticalRepeat = Math.ceil(adjustedHeight / effectiveLineHeight); // 🔑 用 adjustedHeight
+    const safeRepeat = Math.min(verticalRepeat, 1000); 
+
+    const verticalContent = (verticalPattern + '\n').repeat(safeRepeat);
+    leftBorder.textContent = verticalContent;
+    rightBorder.textContent = verticalContent;
+
+    // --- 修复横向边框计算：使用超长字符串填充并依赖 CSS 裁剪 ---
+    
+    // 假设最大宽度是 4000px，字符平均宽度 7px，需要约 570 个字符。
+    // 采用一个大值 (例如 200) 来重复模式，确保覆盖宽度。
+    const horizontalPattern = ' ? ¿ ';
+    const maxHorizontalRepeats = 200; 
+
+    // 生成超长的字符串，CSS的 overflow: hidden 会确保它被正确裁剪。
+    const contentToFillWidth = horizontalPattern.repeat(maxHorizontalRepeats);
+    
+    topBorder.textContent = contentToFillWidth;
+    bottomBorder.textContent = contentToFillWidth;
+}
+
+updateAsciiBorders();
+window.addEventListener('resize', updateAsciiBorders);
 </script>
 
 </html>
